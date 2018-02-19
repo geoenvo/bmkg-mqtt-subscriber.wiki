@@ -1,4 +1,4 @@
-`last updated 20180130`
+`last updated 20180219`
 
 # configuring mqtt subscriber client on raspberry pi raspbian stretch 9.3
 
@@ -80,7 +80,7 @@
         .quit
     # or you can rename included bmkg_mqtt.db.orig to bmkg_mqtt.db
 
-# configure settings
+# OBSOLETE: configure settings
     cp settings.py.example settings.py
     nano settings.py
     # configure BROKER_ADDRESS
@@ -97,6 +97,27 @@
     # configure BPS_ID_KAB (get iklim info for all kecamatan in kabkot BPS_ID_KAB)
     # configure BPS_ID_KEC (get iklim info for all desa in kecamatan BPS_ID_KEC)
 
+# configure settings via web app
+    workon bmkgmqtt
+    cp settings.py.example settings.py
+    cd web
+    # use default db file
+    cp db.sqlite3.orig db.sqlite3
+    # create admin user
+    python manage.py createsuperuser
+        <insert admin username>
+        <insert admin email>
+        <insert admin password>
+    # populate general settings table
+    python manage.py loaddata web/fixtures/web_generalsetting.json
+    # populate subscriber default topics for Sulawesi Tenggara
+    python manage.py loaddata web/fixtures/web_topicsetting_subscriber_sultra.json
+    # run web server and edit general settings from web app admin
+    python manage.py runserver 0.0.0.0:8000
+    # access http://localhost:8000/admin/web/generalsetting/ and edit if neccessary
+        # edit Broker Address, Broker Keepalive, Broker User, Broker Password, Broker Client ID Sub, Site Title, Refresh Seconds 
+    # press ctrl-c to stop web server
+
 # configure supervisor settings
     cp supervisord.conf.example supervisord.conf
     # check settings, default should work
@@ -112,8 +133,6 @@
     # to filter showing info for specific kecamatan in /iklim/kecamatan, set value for SHOW_BPS_ID_KEC
     # to filter showing info for specific desa in /iklim/desa, set value for SHOW_BPS_ID_DES
     # to filter showing info for specific kabkot in /cuaca/digitalforecast, set value for SHOW_AREA_ID
-    # to change default site name on the navbar, set value for SITE_NAME
-    # to change default page refresh time, set value for REFRESH_TIME
     python manage.py bower install
     python manage.py collectstatic
 
