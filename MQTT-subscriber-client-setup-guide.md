@@ -79,6 +79,7 @@
         .tables
         .quit
     # or you can rename included bmkg_mqtt.db.orig to bmkg_mqtt.db
+    cp bmkg_mqtt.db.orig bmkg_mqtt.db
 
 # OBSOLETE: configure settings
     cp settings.py.example settings.py
@@ -114,6 +115,8 @@
     python manage.py loaddata web/fixtures/web_generalsetting.json
     # populate default subscriber topics for Sulawesi Tenggara
     python manage.py loaddata web/fixtures/web_topicsetting_subscriber_sultra.json
+    # install static dependencies
+    python manage.py bower install
     # collect static files
     python manage.py collectstatic
         yes
