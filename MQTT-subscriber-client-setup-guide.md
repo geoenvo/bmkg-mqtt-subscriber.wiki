@@ -1,4 +1,4 @@
-`last updated 20180219`
+`last updated 20180220`
 
 # configuring mqtt subscriber client on raspberry pi raspbian stretch 9.3
 
@@ -103,27 +103,33 @@
     cd web
     # use default db file
     cp db.sqlite3.orig db.sqlite3
+    # use default web server settings
+    cp web/settings.py.example web/settings.py
     # create admin user
     python manage.py createsuperuser
         <insert admin username>
         <insert admin email>
         <insert admin password>
-    # populate general settings table
+    # populate default general settings table
     python manage.py loaddata web/fixtures/web_generalsetting.json
-    # populate subscriber default topics for Sulawesi Tenggara
+    # populate default subscriber topics for Sulawesi Tenggara
     python manage.py loaddata web/fixtures/web_topicsetting_subscriber_sultra.json
+    # collect static files
+    python manage.py collectstatic
+        yes
     # run web server and edit general settings from web app admin
     python manage.py runserver 0.0.0.0:8000
-    # access http://localhost:8000/admin/web/generalsetting/ and edit if neccessary
-        # edit Broker Address, Broker Keepalive, Broker User, Broker Password, Broker Client ID Sub, Site Title, Refresh Seconds 
+    # access http://<WEB_SERVER_ADDRESS>:8000/admin/web/generalsetting/1/change/ in browser and edit if neccessary
+        # based on broker settings edit: Broker Address, Broker Keepalive, Broker User, Broker Password, Broker Client ID Sub (enter unique subscriber ID)
+        # optional edit: Site Title, Refresh Seconds
     # press ctrl-c to stop web server
 
-# configure supervisor settings
+# OPTIONAL: configure supervisor settings
     cp supervisord.conf.example supervisord.conf
     # check settings, default should work
     nano supervisord.conf
 
-# configure django web server
+# OBSOLETE: configure django web server
     cd web
     # check settings
     cp web/settings.py.example web/settings.py
